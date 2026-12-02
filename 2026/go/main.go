@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/jdinthe/adventofcode/2026/day1"
+	"github.com/jdinthe/adventofcode/2026/day2"
 )
 
 func main() {
-	fmt.Println(day1.Part2("../day1"))
+	fmt.Println("Answer:", day2.Part2("../day2"))
 }
