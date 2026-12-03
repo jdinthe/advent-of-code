@@ -36,6 +36,9 @@ var (
 		"b": bSortKeyP2,
 		"v": vSortKeyP2,
 	}
+
+	// The insight here is that this order only really matters for the "optimal" way to visit
+	sortOrderP2 = []string{"r", "v", "b", "g", "y", "o"}
 )
 
 func parseInput(path string) []string {
@@ -77,15 +80,7 @@ func Part1(path string) int {
 func Part2(path string) int {
 	input := parseInput(path)
 
-	counts := make(map[int]int)
 	distance := 0
-	for _, i := range input {
-		dest := valueForStep[i]
-		if _, ok := counts[dest]; !ok {
-			counts[dest] = 0
-		}
-		counts[dest]++
-	}
 
 	slices.SortFunc(input, func(m, n string) int {
 		m1 := sortKeyForStepP2[m]
@@ -110,6 +105,33 @@ func Part2(path string) int {
 		} else {
 			distance += 6 - int(a-b)
 		}
+	}
+
+	return distance
+}
+
+func Part2ImplB(path string) int {
+	input := parseInput(path)
+	distance := 0
+
+	counts := make(map[string]int)
+
+	for _, i := range input {
+		if _, ok := counts[i]; !ok {
+			counts[i] = 0
+		}
+		counts[i]++
+	}
+
+	previous := "r" // We start here
+	for _, i := range sortOrderP2 {
+		if _, ok := counts[i]; !ok {
+			continue
+		}
+
+		distance += (counts[i] - 1) * 6                                                      // Counts the transitions between the same letter
+		distance += 6 - (slices.Index(sortOrderP2, i) - slices.Index(sortOrderP2, previous)) // Counts the transition *to this letter*
+		previous = i                                                                         // Small state between loops
 	}
 
 	return distance
